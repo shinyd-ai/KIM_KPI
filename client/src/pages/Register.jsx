@@ -39,8 +39,8 @@ export default function Register() {
       setError('비밀번호를 입력해주세요.')
       return
     }
-    if (password.length < 8) {
-      setError('비밀번호는 8자 이상이어야 합니다.')
+    if (password.length < 6) {
+      setError('비밀번호는 6자 이상이어야 합니다.')
       return
     }
     if (password !== passwordConfirm) {
@@ -60,8 +60,8 @@ export default function Register() {
       navigate('/', { replace: true })
     } catch (err) {
       const message =
+        err.response?.data?.error?.message ||
         err.response?.data?.message ||
-        err.response?.data?.error ||
         '회원가입에 실패했습니다. 다시 시도해주세요.'
       setError(message)
     } finally {

@@ -33,8 +33,8 @@ export default function Login() {
       navigate('/', { replace: true })
     } catch (err) {
       const message =
+        err.response?.data?.error?.message ||
         err.response?.data?.message ||
-        err.response?.data?.error ||
         '로그인에 실패했습니다. 이메일과 비밀번호를 확인해주세요.'
       setError(message)
     } finally {

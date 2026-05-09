@@ -64,7 +64,7 @@ export default function Dashboard() {
       setTodayLogs(logsData)
       setTopicIncome(Array.isArray(incomeData) ? incomeData : [])
     } catch (err) {
-      setError(err.response?.data?.message || '대시보드 데이터를 불러오지 못했습니다.')
+      setError(err.response?.data?.error?.message || err.response?.data?.message || '대시보드 데이터를 불러오지 못했습니다.')
     } finally {
       setLoading(false)
     }
