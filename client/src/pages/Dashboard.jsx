@@ -3,6 +3,7 @@
 
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { getMe } from '../api/auth.js'
 import { getDashboardSummary, getNetWorthHistory } from '../api/dashboard.js'
 import { getDailyTopicLogs, getTopicIncome } from '../api/topics.js'
 import NetWorthChart from '../components/NetWorthChart.jsx'
@@ -40,12 +41,14 @@ export default function Dashboard() {
   const thisYear = todayDate.getFullYear()
   const thisMonth = todayDate.getMonth() + 1
 
+  const [user, setUser] = useState(null)
   const [summary, setSummary] = useState(null)
   const [netWorthHistory, setNetWorthHistory] = useState([])
   const [todayLogs, setTodayLogs] = useState(null)   // { my_logs, spouse_summary }
   const [topicIncome, setTopicIncome] = useState([]) // [{ topic_id, topic_name, amount }]
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [copySuccess, setCopySuccess] = useState(false)
 
   useEffect(() => { fetchDashboard() }, [])
 
@@ -53,12 +56,14 @@ export default function Dashboard() {
     setLoading(true)
     setError('')
     try {
-      const [summaryData, historyData, logsData, incomeData] = await Promise.all([
+      const [userData, summaryData, historyData, logsData, incomeData] = await Promise.all([
+        getMe(),
         getDashboardSummary(),
         getNetWorthHistory(8),
         getDailyTopicLogs(today),
         getTopicIncome({ year: thisYear, month: thisMonth }),
       ])
+      setUser(userData.user)
       setSummary(summaryData)
       setNetWorthHistory(Array.isArray(historyData) ? historyData : historyData?.items ?? [])
       setTodayLogs(logsData)
@@ -68,6 +73,16 @@ export default function Dashboard() {
     } finally {
       setLoading(false)
     }
+  }
+
+  function handleCopyInviteCode() {
+    if (!user?.household?.inviteCode) return
+    navigator.clipboard.writeText(user.household.inviteCode)
+      .then(() => {
+        setCopySuccess(true)
+        setTimeout(() => setCopySuccess(false), 2000)
+      })
+      .catch(err => console.error('Copy failed:', err))
   }
 
   if (loading) {
@@ -90,9 +105,37 @@ export default function Dashboard() {
 
   const netWorth = summary?.net_worth
   const totalIncome = topicIncome.reduce((sum, t) => sum + (t.amount ?? 0), 0)
+  const isSpouseLinked = todayLogs?.spouse_summary && todayLogs.spouse_summary.length > 0
 
   return (
     <div className="page">
+      {/* ── 상단 정보 & 초대 ── */}
+      {!isSpouseLinked && user?.household?.inviteCode && (
+        <section className="card invite-card" style={{ backgroundColor: 'var(--color-primary-light, #eff6ff)', border: '1px solid var(--color-primary, #2563eb)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div>
+              <h3 style={{ fontSize: 'var(--font-size-base)', fontWeight: 700, color: 'var(--color-primary, #2563eb)', marginBottom: '4px' }}>
+                배우자를 초대하세요!
+              </h3>
+              <p style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-gray-600)' }}>
+                함께 100억 자산을 만들어가세요.
+              </p>
+            </div>
+            <button 
+              className="btn btn--primary btn--sm" 
+              onClick={handleCopyInviteCode}
+              style={{ fontSize: 'var(--font-size-xs)' }}
+            >
+              {copySuccess ? '복사 완료!' : '초대코드 복사'}
+            </button>
+          </div>
+          {copySuccess && (
+            <p style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-success)', marginTop: '8px', fontWeight: 600 }}>
+              초대코드가 복사되었습니다. 배우자 가입 시 입력해주세요!
+            </p>
+          )}
+        </section>
+      )}
 
       {/* ── 섹션 1: 순자산 추이 ── */}
       <section className="card">

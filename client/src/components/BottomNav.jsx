@@ -9,6 +9,16 @@ import { NavLink } from 'react-router-dom'
 // 탭 순서: 오늘실적 → 주간 → 월간 → 연간목표 → 종합 → 주제관리
 const NAV_ITEMS_LEGACY = [
   {
+    to: '/',
+    label: '홈',
+    icon: (active) => (
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={active ? '#2563eb' : '#9ca3af'} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
+        <polyline points="9 22 9 12 15 12 15 22" />
+      </svg>
+    ),
+  },
+  {
     to: '/daily',
     label: '오늘실적',
     icon: (active) => (
