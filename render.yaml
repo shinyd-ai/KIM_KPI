@@ -6,7 +6,7 @@ services:
     region: singapore        # 한국에서 가장 가까운 리전
     plan: free
     rootDir: server
-    buildCommand: npm install
+    buildCommand: npm install && npm run migrate
     startCommand: npm start
     healthCheckPath: /health
     envVars:
